@@ -1,0 +1,558 @@
+/* static/css/index.css */
+
+:root {
+    /* Light Mode Variables */
+    --bg-gradient: linear-gradient(135deg, #f5f7fb 0%, #e4e9f2 100%);
+    --bg-color: #f5f7fb;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --card-bg: rgba(255, 255, 255, 0.7);
+    --card-border: rgba(255, 255, 255, 0.6);
+    --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.01);
+    --primary-gradient: linear-gradient(135deg, #00d2ff 0%, #0066ff 100%);
+    --primary-color: #0066ff;
+    --accent-color: #00d2ff;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --border-color: #e2e8f0;
+    --glass-blur: blur(16px);
+    --dropdown-bg: #ffffff;
+    --hover-bg: #f1f5f9;
+}
+
+[data-theme="dark"] {
+    /* Dark Mode Variables */
+    --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+    --bg-color: #0b0f19;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --card-bg: rgba(17, 24, 39, 0.55);
+    --card-border: rgba(255, 255, 255, 0.05);
+    --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(255, 255, 255, 0.02);
+    --primary-gradient: linear-gradient(135deg, #22c55e 0%, #10b981 100%); /* Wise Green inspired */
+    --primary-color: #10b981;
+    --accent-color: #22c55e;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #f43f5e;
+    --border-color: #1f2937;
+    --dropdown-bg: #1f2937;
+    --hover-bg: #374151;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', 'Inter', sans-serif;
+    transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body {
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-color);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Background floating glow spheres */
+.glowing-orbs {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.35;
+}
+
+.orb-1 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+    top: -100px;
+    right: -50px;
+}
+
+.orb-2 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--primary-color) 0%, transparent 70%);
+    bottom: -150px;
+    left: -100px;
+}
+
+/* Glassmorphism Navigation Bar */
+.navbar-custom {
+    background: var(--card-bg);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    z-index: 1000;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Custom Glass Cards */
+.glass-card {
+    background: var(--card-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    box-shadow: var(--card-shadow);
+    padding: 30px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+/* Custom dropdown styled search currency inputs */
+.currency-selector-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.currency-select-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 16px;
+    padding: 14px 20px;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1.05rem;
+}
+
+.currency-select-btn:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.currency-select-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 300px;
+    background: var(--dropdown-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.currency-select-dropdown.show {
+    display: flex;
+}
+
+.dropdown-search-container {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dropdown-search-input {
+    width: 100%;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+}
+
+.dropdown-search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.currency-options-list {
+    overflow-y: auto;
+    flex-grow: 1;
+    max-height: 220px;
+}
+
+.currency-option {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.currency-option:hover {
+    background: var(--hover-bg);
+}
+
+.currency-option.selected {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-color);
+}
+
+.currency-flag-emoji {
+    font-size: 1.4rem;
+    margin-right: 12px;
+    display: inline-block;
+}
+
+.currency-code-text {
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.currency-name-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Swap button styling */
+.swap-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.swap-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--primary-color);
+    border-radius: 50%;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    z-index: 10;
+    font-size: 1.2rem;
+    margin-top: 28px;
+}
+
+.swap-btn:hover {
+    transform: scale(1.1) rotate(180deg);
+    color: var(--accent-color);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+/* Buttons styling */
+.btn-premium {
+    background: var(--primary-gradient);
+    border: none;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 16px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.3);
+}
+
+.btn-premium:hover {
+    box-shadow: 0 6px 20px 0 rgba(16, 185, 129, 0.45);
+    opacity: 0.95;
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.btn-premium:active {
+    transform: translateY(0);
+}
+
+/* Amount Input styling */
+.amount-input-group {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 6px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.amount-input-group:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.amount-input-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.amount-input-field {
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-color);
+    width: 100%;
+}
+
+.amount-input-field:focus {
+    outline: none;
+}
+
+/* Converter result display panel */
+.result-panel {
+    background: rgba(16, 185, 129, 0.08);
+    border-radius: 18px;
+    padding: 20px;
+    border-left: 5px solid var(--primary-color);
+    margin-top: 20px;
+    display: none; /* Show dynamically */
+}
+
+.result-header-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.result-value-display {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+
+.result-rates-info {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.result-badge {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+.badge-positive {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success-color);
+}
+
+.badge-negative {
+    background: rgba(244, 63, 94, 0.15);
+    color: var(--danger-color);
+}
+
+/* Popular Conversions Section */
+.popular-conversion-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+}
+
+.popular-conversion-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow);
+    border-color: var(--primary-color);
+}
+
+.popular-pair-flags {
+    display: flex;
+    align-items: center;
+}
+
+.popular-pair-names {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.popular-pair-rate {
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-align: right;
+}
+
+.popular-pair-change {
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Favorites cards grid */
+.favorite-pair-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+}
+
+.favorite-pair-card:hover {
+    border-color: var(--primary-color);
+}
+
+.favorite-remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.favorite-remove-btn:hover {
+    color: var(--danger-color);
+}
+
+.favorite-add-btn {
+    background: transparent;
+    border: 1px dashed var(--border-color);
+    border-radius: 16px;
+    color: var(--text-muted);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 600;
+    width: 100%;
+}
+
+.favorite-add-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: var(--hover-bg);
+}
+
+/* Chart container styling */
+.chart-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.chart-tab-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chart-tab-btn.active {
+    background: var(--primary-gradient);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+/* Currency Details Modal/Side Panel styling */
+.currency-info-box {
+    background: var(--hover-bg);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.currency-info-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.currency-info-value {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+/* Skeleton Loading Effect */
+.skeleton-loader {
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(90deg, var(--hover-bg) 25%, var(--border-color) 50%, var(--hover-bg) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shift 1.5s infinite;
+    border-radius: 6px;
+}
+
+@keyframes skeleton-shift {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Modern auth cards styling */
+.auth-container {
+    max-width: 450px;
+    margin: 80px auto;
+}
+
+/* Dark mode toggle icon styling */
+.theme-toggle-btn {
+    cursor: pointer;
+    font-size: 1.25rem;
+    color: var(--text-color);
+    background: transparent;
+    border: none;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-toggle-btn:hover {
+    color: var(--primary-color);
+}

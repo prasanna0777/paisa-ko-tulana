@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Hero Section -->
+    <div class="text-center mb-5 hero-text-section">
+        <h1 class="display-4 fw-bold mb-2">Smart Currency Exchange</h1>
+        <p class="fs-5 text-muted mx-auto" style="max-width: 600px;">
+            Get real-time rates, view historical trends, and convert between 160+ world currencies instantly with zero hidden fees.
+        </p>
+    </div>
+
+    <div class="row">
+        <!-- Left Side: Converter, Popular, Favorites -->
+        <div class="col-lg-8">
+            <!-- Main Converter Card -->
+            <div class="glass-card shadow-lg mb-4" id="converterCard">
+                <div class="card-body p-1">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center">
+                        <i class="fa-solid fa-calculator text-success me-2"></i>Live Converter
+                    </h3>
+                    
+                    <form id="converterForm">
+                        <div class="row g-3 align-items-center">
+                            <!-- Amount Input -->
+                            <div class="col-md-4">
+                                <div class="amount-input-group">
+                                    <label class="amount-input-label" for="amountInput">Amount</label>
+                                    <input type="number" id="amountInput" class="amount-input-field" value="1000" min="0.01" step="any" required>
+                                </div>
+                            </div>
+                            
+                            <!-- From Currency -->
+                            <div class="col-md-3">
+                                <label class="amount-input-label mb-2 d-block font-semibold">From</label>
+                                <div class="currency-selector-wrapper" id="fromCurrencyWrapper">
+                                    <button type="button" class="currency-select-btn" id="fromCurrencyBtn">
+                                        <span class="d-flex align-items-center">
+                                            <span class="currency-flag-emoji" id="fromFlag">🇺🇸</span>
+                                            <span class="currency-code-text" id="fromCode">USD</span>
+                                        </span>
+                                        <i class="fa-solid fa-chevron-down ms-1 text-muted fs-7"></i>
+                                    </button>
+                                    <div class="currency-select-dropdown" id="fromCurrencyDropdown">
+                                        <div class="dropdown-search-container">
+                                            <input type="text" class="dropdown-search-input" id="fromSearchInput" placeholder="Search currency..." autocomplete="off">
+                                        </div>
+                                        <div class="currency-options-list" id="fromOptionsList">
+                                            {% for curr in currencies %}
+                                                <div class="currency-option {% if curr.code == 'USD' %}selected{% endif %}" data-code="{{ curr.code }}" data-flag="{{ curr.flag }}" data-name="{{ curr.name }}">
+                                                    <span class="currency-flag-emoji">{{ curr.flag }}</span>
+                                                    <span class="currency-code-text">{{ curr.code }}</span>
+                                                    <span class="currency-name-text">{{ curr.name }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Swap Button -->
+                            <div class="col-md-2 swap-btn-container">
+                                <button type="button" class="swap-btn" id="swapCurrenciesBtn" aria-label="Swap currencies">
+                                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- To Currency -->
+                            <div class="col-md-3">
+                                <label class="amount-input-label mb-2 d-block font-semibold">To</label>
+                                <div class="currency-selector-wrapper" id="toCurrencyWrapper">
+                                    <button type="button" class="currency-select-btn" id="toCurrencyBtn">
+                                        <span class="d-flex align-items-center">
+                                            <span class="currency-flag-emoji" id="toFlag">🇳🇵</span>
+                                            <span class="currency-code-text" id="toCode">NPR</span>
+                                        </span>
+                                        <i class="fa-solid fa-chevron-down ms-1 text-muted fs-7"></i>
+                                    </button>
+                                    <div class="currency-select-dropdown" id="toCurrencyDropdown">
+                                        <div class="dropdown-search-container">
+                                            <input type="text" class="dropdown-search-input" id="toSearchInput" placeholder="Search currency..." autocomplete="off">
+                                        </div>
+                                        <div class="currency-options-list" id="toOptionsList">
+                                            {% for curr in currencies %}
+                                                <div class="currency-option {% if curr.code == 'NPR' %}selected{% endif %}" data-code="{{ curr.code }}" data-flag="{{ curr.flag }}" data-name="{{ curr.name }}">
+                                                    <span class="currency-flag-emoji">{{ curr.flag }}</span>
+                                                    <span class="currency-code-text">{{ curr.code }}</span>
+                                                    <span class="currency-name-text">{{ curr.name }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <div class="rate-status-msg text-muted small" id="autoUpdateStatus">
+                                <i class="fa-solid fa-arrows-spin fa-spin text-success me-1"></i>Updated just now
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if user.is_authenticated %}
+                                    <button type="button" class="btn btn-outline-warning rounded-4 px-3" id="toggleFavoriteBtn" title="Save to Favorites">
+                                        <i class="fa-regular fa-star me-1"></i>Favorite
+                                    </button>
+                                {% endif %}
+                                <button type="submit" class="btn btn-premium px-5" id="convertBtn">Convert</button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Result Display Panel -->
+                    <div class="result-panel" id="resultPanel">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="result-header-text">Converted Amount</div>
+                                <div class="result-value-display" id="resultValueDisplay">0.00 NPR</div>
+                            </div>
+                            <span class="result-badge badge-positive" id="resultPercentageBadge">+0.00%</span>
+                        </div>
+                        <div class="result-rates-info">
+                            <div id="rateInfoDisplay">1 USD = 0.00 NPR</div>
+                            <div id="inverseRateInfoDisplay" class="text-muted small">1 NPR = 0.00 USD</div>
+                            <div id="lastUpdatedDisplay" class="text-muted small mt-1">Last Updated: --:--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Trends Section -->
+            <div class="glass-card shadow-lg mb-4" id="historyCard">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <h3 class="fw-bold mb-0">
+                        <i class="fa-solid fa-chart-line text-success me-2"></i>Historical Trends
+                    </h3>
+                    
+                    <!-- Chart Timeframe Tabs -->
+                    <div class="chart-tabs" id="chartTabs">
+                        <button type="button" class="chart-tab-btn" data-period="7d">7D</button>
+                        <button type="button" class="chart-tab-btn active" data-period="30d">30D</button>
+                        <button type="button" class="chart-tab-btn" data-period="90d">90D</button>
+                        <button type="button" class="chart-tab-btn" data-period="1y">1Y</button>
+                        <button type="button" class="chart-tab-btn" data-period="5y">5Y</button>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="position: relative; height: 320px; width: 100%;">
+                    <canvas id="historicalChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Popular Conversions Grid -->
+            <div class="glass-card shadow-lg mb-4">
+                <h3 class="fw-bold mb-4">
+                    <i class="fa-solid fa-fire text-success me-2"></i>Popular Conversions
+                </h3>
+                <div class="row g-3" id="popularConversionsGrid">
+                    <!-- Loading Skeletons -->
+                    <div class="col-md-6 col-lg-3 skeleton-item"><div class="skeleton-loader py-4 rounded-4"></div></div>
+                    <div class="col-md-6 col-lg-3 skeleton-item"><div class="skeleton-loader py-4 rounded-4"></div></div>
+                    <div class="col-md-6 col-lg-3 skeleton-item"><div class="skeleton-loader py-4 rounded-4"></div></div>
+                    <div class="col-md-6 col-lg-3 skeleton-item"><div class="skeleton-loader py-4 rounded-4"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Currency Information & Favorites -->
+        <div class="col-lg-4">
+            <!-- Favorites Panel -->
+            <div class="glass-card shadow-lg mb-4">
+                <h3 class="fw-bold mb-3">
+                    <i class="fa-solid fa-star text-warning me-2"></i>Favorites
+                </h3>
+                
+                {% if user.is_authenticated %}
+                    <div class="d-flex flex-column gap-2" id="favoritesContainer">
+                        {% if favorites %}
+                            {% for fav in favorites %}
+                                <div class="favorite-pair-card d-flex align-items-center justify-content-between p-3 border rounded-4 cursor-pointer" 
+                                     data-from="{{ fav.from_currency }}" data-to="{{ fav.to_currency }}">
+                                    <div class="d-flex align-items-center">
+                                        <span class="fs-4 me-2">{{ fav.from_info.flag }}</span>
+                                        <span class="fs-4 me-3">{{ fav.to_info.flag }}</span>
+                                        <span class="fw-bold">{{ fav.from_currency }} → {{ fav.to_currency }}</span>
+                                    </div>
+                                    <button class="favorite-remove-btn" data-from="{{ fav.from_currency }}" data-to="{{ fav.to_currency }}" aria-label="Remove favorite">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4" id="emptyFavoritesMsg">
+                                <p class="mb-0 small">No favorites saved yet.</p>
+                                <p class="mb-0 small text-secondary">Click the Star icon after converting to save.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fa-solid fa-lock fs-3 mb-2 text-secondary"></i>
+                        <p class="mb-2 fw-semibold">Save your favorite pairs</p>
+                        <p class="small text-secondary mb-3">Login to save your most common currency conversions for instant access.</p>
+                        <a href="{% url 'login' %}?next={% url 'home' %}" class="btn btn-outline-success btn-sm rounded-pill px-4">Sign In</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Currency Details Panel -->
+            <div class="glass-card shadow-lg mb-4" id="currencyDetailsCard">
+                <h3 class="fw-bold mb-3">
+                    <i class="fa-solid fa-circle-info text-success me-2"></i>Currency Info
+                </h3>
+                
+                <div id="currencyDetailsContent">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-circle-question fs-3 mb-2 text-secondary"></i>
+                        <p class="mb-0 small">Perform a conversion or click a currency to view country, symbol, central bank, and interesting facts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Conversion History (If logged in) -->
+            {% if user.is_authenticated %}
+                <div class="glass-card shadow-lg mb-4">
+                    <h3 class="fw-bold mb-3">
+                        <i class="fa-solid fa-history text-success me-2"></i>Recent Conversions
+                    </h3>
+                    <div class="d-flex flex-column gap-2" style="max-height: 320px; overflow-y: auto;" id="historyListContainer">
+                        {% if recent_conversions %}
+                            {% for hist in recent_conversions %}
+                                <div class="p-3 border rounded-4 border-secondary-subtle" style="background: rgba(255,255,255,0.02);">
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>{{ hist.timestamp|date:"M d, H:i" }}</span>
+                                        <span>Rate: {{ hist.rate|floatformat:4 }}</span>
+                                    </div>
+                                    <div class="fw-bold text-truncate">
+                                        {{ hist.amount }} {{ hist.from_currency }} → {{ hist.converted_amount|floatformat:2 }} {{ hist.to_currency }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <p class="mb-0 small">No conversions logged yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Pass authenticated user variable to JS -->
+<script>
+    const IS_AUTHENTICATED = "{{ user.is_authenticated }}" === "True";
+    const CSRF_TOKEN = "{{ csrf_token }}";
+</script>
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}
